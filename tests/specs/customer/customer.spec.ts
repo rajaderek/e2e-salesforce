@@ -1,5 +1,5 @@
 import { test } from '../../fixtures/app.fixtures';
-import { newCompanyCustomer, newPersonalCustomer } from '../../data/customerFactory';
+import { newCompanyCustomer, newPersonalCustomer, editedPersonalCustomer } from '../../data/customerFactory';
 import { STORAGE_STATE } from '../../utils/env';
 
 // Auth sekali via global-setup, tidak perlu login manual per test.
@@ -64,6 +64,8 @@ test.describe.serial('Customer Perusahaan', { tag: '@perusahaan' }, () => {
 
 test.describe.serial('Customer Perorangan', { tag: '@personal' }, () => {
   const customer = newPersonalCustomer();
+  const updated = editedPersonalCustomer();
+
   test.beforeEach(async ({ customerPage }) => {
     await customerPage.goto();
   });
@@ -84,7 +86,6 @@ test.describe.serial('Customer Perorangan', { tag: '@personal' }, () => {
   });
 
   test('mengedit customer perorangan lalu verifikasi detail kontak', async ({ customerPage }) => {
-    const updated = newPersonalCustomer();
 
     await customerPage.search(customer.contactName);
     await customerPage.openEditFor(customer.contactName);
@@ -103,8 +104,8 @@ test.describe.serial('Customer Perorangan', { tag: '@personal' }, () => {
     customerPage,
   }) => {
 
-    await customerPage.search(customer.contactName);
-    await customerPage.deleteFor(customer.contactName);
+    await customerPage.search(updated.contactName);
+    await customerPage.deleteFor(updated.contactName);
     await customerPage.expectDeleteSuccess();
   });
 });

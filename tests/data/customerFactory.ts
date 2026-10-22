@@ -1,4 +1,4 @@
-import { DATA_CUSTOMER, DATA_CUSTOMER_PERSONAL } from './testData';
+import { DATA_CUSTOMER, DATA_CUSTOMER_PERSONAL, DATA_CUSTOMER_PERSONAL_EDIT } from './testData';
 import type { CustomerData, PersonalCustomerData } from '../types/customer';
 
 /**
@@ -54,6 +54,16 @@ export function newPersonalCustomer(): PersonalCustomerData {
   return {
     ...DATA_CUSTOMER_PERSONAL,
     contactName: `${DATA_CUSTOMER_PERSONAL.contactName} ${suffix}`,
+    phone: uniquePhone(),
+    email: `jamal.${suffix}@automation.com`,
+  };
+}
+
+export function editedPersonalCustomer(): PersonalCustomerData {
+  const suffix = uniqueToken();
+  return {
+    ...DATA_CUSTOMER_PERSONAL_EDIT,
+    contactName: `${DATA_CUSTOMER_PERSONAL_EDIT.contactName} ${suffix}`,
     phone: uniquePhone(),
     email: `jamal.${suffix}@automation.com`,
   };
