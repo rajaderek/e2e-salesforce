@@ -4,3 +4,9 @@ export interface OrganisasiData {
   prefix: string;
   logoPath: string;
 }
+
+/** Data saat edit organisasi (logo & prefix tidak diubah). */
+export interface OrganisasiEditData {
+  name: string;
+  description: string;
+}

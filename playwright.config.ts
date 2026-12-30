@@ -5,7 +5,10 @@ if (!process.env.CI) {
   dotenv.config();
 }
 
-
+const baseURL = process.env.BASE_URL;
+if (!baseURL) {
+  throw new Error('BASE_URL belum di-set. Isi .env atau environment CI.');
+}
 /**
  * Read environment variables from file.
  * https://github.com/motdotla/dotenv
@@ -22,6 +25,7 @@ export default defineConfig({
   globalSetup: 'tests/auth/global-setup.ts',
 
   use: {
+    baseURL,
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
     trace: 'on-first-retry',
@@ -60,21 +64,21 @@ export default defineConfig({
    * jalan setelah project sebelumnya selesai.
    *
    * Untuk run file tertentu tanpa ikut dependencies:
-   *   npx playwright test tests/specs/kelola_user/access.spec.ts --no-deps
+   *   npx playwright test tests/specs/kelolaUser/access.spec.ts --no-deps
    */
   projects: [
     {
       name: '01-login',
       // File prioritas dijalankan berurutan agar tidak saling ganggu sesi login/data.
       fullyParallel: false,
-      testMatch: '**/specs/authentication/login.spec.ts',
+      testMatch: '**/specs/auths/login.spec.ts',
       use: { ...devices['Desktop Chrome'] },
     },
     {
       name: '02-organisasi',
       // File prioritas dijalankan berurutan agar tidak saling ganggu sesi login/data.
       fullyParallel: false,
-      testMatch: '**/specs/kelola_user/organisasi.spec.ts',
+      testMatch: '**/specs/kelolaUser/organisasi.spec.ts',
       dependencies: ['01-login'],
       use: { ...devices['Desktop Chrome'] },
     },
@@ -82,7 +86,7 @@ export default defineConfig({
       name: '03-access',
       // File prioritas dijalankan berurutan agar tidak saling ganggu sesi login/data.
       fullyParallel: false,
-      testMatch: '**/specs/kelola_user/access.spec.ts',
+      testMatch: '**/specs/kelolaUser/access.spec.ts',
       dependencies: ['02-organisasi'],
       use: { ...devices['Desktop Chrome'] },
     },
@@ -90,17 +94,15 @@ export default defineConfig({
       name: '04-user',
       // File prioritas dijalankan berurutan agar tidak saling ganggu sesi login/data.
       fullyParallel: false,
-      testMatch: '**/specs/kelola_user/user.spec.ts',
+      testMatch: '**/specs/kelolaUser/user.spec.ts',
       dependencies: ['03-access'],
       use: { ...devices['Desktop Chrome'] },
     },
     {
       name: '05-others',
       testIgnore: [
-        '**/specs/authentication/login.spec.ts',
-        '**/specs/kelola_user/organisasi.spec.ts',
-        '**/specs/kelola_user/access.spec.ts',
-        '**/specs/kelola_user/user.spec.ts',
+        '**/specs/kelolaUser/access.spec.ts',
+        '**/specs/kelolaUser/user.spec.ts',
       ],
       dependencies: ['04-user'],
       use: { ...devices['Desktop Chrome'] },

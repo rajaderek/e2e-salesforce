@@ -8,6 +8,7 @@ import { ProspectPage } from '../pages/prospectPage';
 import { OrganisasiPage } from '../pages/organisasiPage';
 import { AksesPage } from '../pages/aksesPage';
 import { UserPage } from '../pages/userPage';
+import { TargetSalesPage } from '../pages/targetSalesPage';
 
 /**
  * Fixture aplikasi.
@@ -30,6 +31,7 @@ type AppFixtures = {
   organisasiPage: OrganisasiPage;
   aksesPage: AksesPage;
   userPage: UserPage;
+  targetSalesPage: TargetSalesPage;
 };
 
 export const test = base.extend<AppFixtures>({
@@ -59,6 +61,9 @@ export const test = base.extend<AppFixtures>({
   },
   userPage: async ({ page }, use) => {
     await use(new UserPage(page));
+  },
+  targetSalesPage: async ({ page }, use) => {
+    await use(new TargetSalesPage(page));
   },
 });
 

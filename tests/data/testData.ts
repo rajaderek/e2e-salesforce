@@ -47,6 +47,16 @@ export const DATA_PRODUK = {
   platBaja: 'Plat Baja',
 } as const;
 
+export const DATA_PRODUK_BARU = {
+  category: 'DEREK',
+  name: 'Derek Gantung',
+  sku: 'DRK-01',
+  price: '10.0000',
+  // Simpan file gambar di repo bila memungkinkan, mis. 'tests/fixtures/files/derek-gantung.jpeg'.
+  photoPath: '43cover mobil gendong.jpeg',
+  description: 'Ini adalah derek gantung',
+} as const;
+
 export const DATA_ORGANISASI = {
   name: 'Megatron',
   description: 'organisasi untuk automation',
@@ -54,10 +64,77 @@ export const DATA_ORGANISASI = {
   logoPath: 'tests/fixtures/files/megatron.webp',
 } as const;
 
+// Catatan: file logo lama ('b8zwol.jpg') sudah tidak ada di repo,
+// jadi dipakai ulang gambar fixture yang tersedia.
+export const DATA_ORGANISASI_BARU = {
+  name: 'autotest',
+  description: 'ini adalah organisasi automation',
+  prefix: 'SP/AUTO',
+  logoPath: 'tests/fixtures/files/megatron.webp',
+} as const;
+
+export const DATA_ORGANISASI_EDIT = {
+  name: 'autotestedit',
+  description: 'ini adalah organisasi automation edit',
+} as const;
+
 export const DATA_AKSES = {
-  name: 'Autorole',
+  name: 'Autorole Admin',
   description: 'role untuk automation',
 } as const;
+
+export const DATA_AKSES_SALES = {
+  name: 'Autorole SPV',
+  description: 'Role sales untuk automation',
+} as const;
+
+/**
+ * Label izin untuk role sales (subset, bukan "pilih semua").
+ * Label dicari sebagai substring di dalam item izin, jadi cukup
+ * ditulis sampai bagian unik (mis. label panjang ber kurung).
+ */
+export const IZIN_ROLE_SALES = [
+  // Dashboard & KPI
+  'View dashboard',
+  'View own KPI',
+  // Kunjungan
+  'Edit visits',
+  'Delete visits',
+  'View all visits',
+  // Laporan
+  'View reports',
+  'Export reports',
+  // Quotation
+  'can view quotations lcc',
+  'Create quotations',
+  'Delete quotations',
+  'View own quotations (by',
+  'Submit draft quotations (',
+  'View all quotations in',
+  // Prospect
+  'Create prospects',
+  'Edit prospects',
+  'Delete prospects',
+  'View prospects',
+  'View all prospects',
+  // Produk & Offering
+  'View products',
+  'Create offerings',
+  'Submit draft offerings (',
+  'Delete draft offerings',
+  'View own offerings (by',
+  'Bypass offering visibility /',
+  // Customer
+  'Create customers',
+  'Edit customers',
+  'Delete customers',
+  'View customers',
+  // Aktivitas
+  'Create activities',
+  'Edit activities',
+  'Delete activities',
+  'View activities',
+] as const;
 
 export const DATA_USER = {
   name: 'Robot',
@@ -67,6 +144,23 @@ export const DATA_USER = {
   organization: 'Megatron',
   password: 'tahubulat',
   photoPath: 'tests/fixtures/files/megatron.webp',
+} as const;
+
+// Target KPI memakai data yang sudah dibuat oleh spec lain:
+// organisasi "Megatron" (organisasi.spec) dan sales "Robot" (user.spec).
+// displayTarget = teks pada kartu dashboard setelah diformat Rupiah.
+// Catatan: backend menolak target ganda per periode ("Ada N KPI yang
+// overlap...") tanpa menampilkan error di UI, makanya spec punya guard
+// hasTarget — kartu sudah ada berarti test dianggap lulus.
+export const DATA_TARGET_KPI = {
+  organization: DATA_ORGANISASI.name,
+  salesName: DATA_USER.name,
+  salesEmail: DATA_USER.email,
+  periodValues: ['1.000.0000', '100', '100'],
+  revenueTarget: '12.000.0000',
+  totalVisit: '1200',
+  totalActivity: '1200',
+  displayTarget: 'Target: Rp 120 jt',
 } as const;
 
 export const DATA_CUSTOMER = {
@@ -230,6 +324,9 @@ export const UI_TEXT = {
   productInactiveBadge: 'PRODUK NONAKTIF',
   deactivateProductButton: 'Nonaktifkan Produk',
   restoreProductButton: 'Pulihkan Produk',
+  addProductButton: 'Tambah Produk',
+  createProductDialog: 'Tambah Produk Baru',
+  createProductConfirm: 'Buat Produk Baru?',
   addCustomerDialog: 'Tambahkan Customer',
   createCustomerConfirm: 'Create Customer?',
   personalTab: 'Personal',
@@ -286,7 +383,22 @@ export const UI_TEXT = {
   manageOrganizationHeading: 'Manajemen Organisasi',
   addOrganizationDialog: 'Tambah Organisasi',
   createOrganizationConfirm: 'Buat Organisasi Baru?',
-  completeOrganizationSuccess: 'Organisasi berhasil ditambahkan',
+  completeOrganizationSuccess: 'Organization berhasil ditambahkan',
+  editOrganizationButton: 'Edit Organisasi',
+  updateOrganizationConfirm: 'Update Organisasi?',
+  // Toast sukses update/nonaktif/aktif (teks lengkap bisa beragam, awalan ini yang stabil).
+  organizationUpdated: 'Organization berhasil',
+  deactivateOrganizationButton: 'Nonaktifkan',
+  activateOrganizationButton: 'Aktifkan',
+  deactivateOrganizationConfirm: 'Nonaktifkan Organisasi',
+  activateOrganizationConfirm: 'Aktifkan Organisasi',
+  deleteOrganizationButton: 'Hapus',
+  deleteOrganizationConfirm: 'Hapus Organisasi',
+  confirmDialogText: 'Apakah Anda yakin ingin',
+  cancelConfirmButton: 'Batal',
+  organizationDeleted: 'Organization berhasil dihapus',
+  activeBadge: 'Aktif',
+  inactiveBadge: 'Nonaktif',
   rolesHeading: 'Role & Access Control',
   addRoleButton: 'Tambah Role',
   createRoleDialog: 'Buat Role Baru',
@@ -296,4 +408,8 @@ export const UI_TEXT = {
   createUserDialog: 'Tambah User Baru',
   createUserConfirm: 'Tambah User Baru?',
   createUserSuccess: 'User berhasil dibuat',
+  addTargetButton: 'Target Baru',
+  createTargetDialog: 'Buat Target KPI Baru',
+  createTargetConfirm: 'Konfirmasi Target Baru',
+  targetCreated: 'Berhasil menambahkan target',
 } as const;

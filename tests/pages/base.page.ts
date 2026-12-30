@@ -12,9 +12,10 @@ export class BasePage {
     await this.page.goto(path);
   }
 
+
   /**
    * Tunggu toast MUNCUL lalu HILANG (auto-dismiss).
-   *
+   * 
    * Aturan pakai (penting):
    * - Panggil SEGERA setelah aksi pemicu (klik Simpan/Hapus),
    *   SEBELUM assertion lain. Toast hanya tampil beberapa detik;

@@ -49,6 +49,13 @@ export class AksesPage extends BasePage {
     return this.page.getByRole('cell', { name: roleName, exact: true });
   }
 
+  /** Item izin berdasarkan label teksnya (klik item = toggle izin). */
+  permissionItem(label: string): Locator {
+    return this.createDialog
+      .locator('.group.flex.cursor-pointer.items-start', { hasText: label })
+      .first();
+  }
+
   /** Baris tabel role berdasarkan nama. */
   roleRow(roleName: string): Locator {
     return this.table.getByRole('row').filter({ has: this.roleCell(roleName) });
@@ -113,6 +120,20 @@ export class AksesPage extends BasePage {
 
       const totalPermissions = await this.permissionItems.count();
       await expect(this.permissionCountBadge).toHaveText(`${totalPermissions} akses dipilih`);
+    });
+  }
+
+  /**
+   * Pilih izin spesifik berdasarkan labelnya (untuk role dengan hak
+   * akses terbatas, bukan "pilih semua"). Jumlah izin terpilih
+   * diverifikasi lewat badge "N akses dipilih".
+   */
+  async selectPermissions(labels: readonly string[]): Promise<void> {
+    await test.step(`Pilih ${labels.length} hak akses`, async () => {
+      for (const label of labels) {
+        await this.permissionItem(label).click();
+      }
+      await expect(this.permissionCountBadge).toHaveText(`${labels.length} akses dipilih`);
     });
   }
 

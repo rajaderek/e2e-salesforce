@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { ENV, ROUTES, TIMEOUTS } from '../utils/env';
 import { UI_TEXT } from '../data/testData';
+import type { ProductData } from '../types/product';
 import { BasePage } from './base.page';
 
 /**
@@ -14,6 +15,18 @@ export class ProductPage extends BasePage {
 
   readonly heading: Locator;
   readonly searchInput: Locator;
+  readonly addButton: Locator;
+  readonly createDialog: Locator;
+  readonly categoryCombobox: Locator;
+  readonly categoryListbox: Locator;
+  readonly nameInput: Locator;
+  readonly skuInput: Locator;
+  readonly priceInput: Locator;
+  readonly photoInput: Locator;
+  readonly photoPreview: Locator;
+  readonly descriptionInput: Locator;
+  readonly submitButton: Locator;
+  readonly createConfirmDialog: Locator;
   readonly editDialog: Locator;
   readonly saveChangesButton: Locator;
   readonly updateConfirmDialog: Locator;
@@ -26,6 +39,20 @@ export class ProductPage extends BasePage {
     super(page);
     this.heading = page.getByRole('heading', { name: 'Katalog Produk' });
     this.searchInput = page.getByRole('textbox', { name: 'Cari nama atau SKU...' });
+    this.addButton = page.getByRole('button', { name: UI_TEXT.addProductButton });
+    this.createDialog = page.getByRole('dialog', { name: UI_TEXT.createProductDialog });
+    this.categoryCombobox = this.createDialog.getByRole('combobox', { name: 'Kategori *' });
+    this.categoryListbox = page.getByRole('listbox', { name: 'Suggestions' });
+    this.nameInput = this.createDialog.getByRole('textbox', { name: 'Nama Produk *' });
+    this.skuInput = this.createDialog.getByRole('textbox', { name: 'SKU / Kode *' });
+    this.priceInput = this.createDialog.getByRole('textbox', { name: 'Harga' });
+    this.photoInput = this.createDialog.locator('input[type="file"]');
+    this.photoPreview = page.getByRole('img', { name: 'Preview' });
+    this.descriptionInput = this.createDialog.getByRole('textbox', {
+      name: 'Keterangan singkat tentang',
+    });
+    this.submitButton = this.createDialog.getByRole('button', { name: 'Buat Produk' });
+    this.createConfirmDialog = page.getByRole('alertdialog', { name: UI_TEXT.createProductConfirm });
     this.editDialog = page.getByRole('dialog', { name: 'Edit Produk' });
     this.saveChangesButton = page.getByRole('button', { name: 'Simpan Perubahan' });
     this.updateConfirmDialog = page.getByRole('alertdialog', { name: 'Update Produk?' });
@@ -83,6 +110,72 @@ export class ProductPage extends BasePage {
       await this.searchInput.fill(productName);
       await this.searchInput.press('Enter');
       await expect(this.productText(productName)).toBeVisible({ timeout: TIMEOUTS.list });
+    });
+  }
+
+  /**
+   * Cek apakah produk sudah ada di katalog.
+   *
+   * Pakai filter pencarian (bukan hanya list halaman pertama) supaya produk
+   * tetap ditemukan. Katalog lalu dikembalikan ke kondisi tanpa filter agar
+   * aksi berikutnya tidak terhalang empty state hasil pencarian.
+   */
+  async hasProduct(productName: string): Promise<boolean> {
+    try {
+      await this.searchInput.fill(productName);
+      await this.searchInput.press('Enter');
+      await expect(this.productText(productName)).toBeVisible({ timeout: TIMEOUTS.existence });
+      return true;
+    } catch {
+      return false;
+    } finally {
+      await this.searchInput.fill('');
+      await this.searchInput.press('Enter');
+    }
+  }
+
+  async openCreateDialog(): Promise<void> {
+    await test.step('Buka form Tambah Produk', async () => {
+      await this.addButton.click();
+      await expect(this.createDialog).toBeVisible({ timeout: TIMEOUTS.dialog });
+    });
+  }
+
+  async fillCreateForm(data: ProductData): Promise<void> {
+    await test.step(`Isi form produk "${data.name}"`, async () => {
+      await this.categoryCombobox.click();
+      await expect(this.categoryListbox).toBeVisible({ timeout: TIMEOUTS.dialog });
+      await this.page.getByRole('option', { name: data.category }).click();
+      await expect(this.createDialog).toBeVisible({ timeout: TIMEOUTS.dialog });
+
+      await this.nameInput.fill(data.name);
+      await this.skuInput.fill(data.sku);
+      await this.priceInput.fill(data.price);
+      await this.descriptionInput.fill(data.description);
+    });
+  }
+
+  async uploadPhoto(photoPath: string): Promise<void> {
+    await test.step('Unggah gambar produk', async () => {
+      await this.photoInput.setInputFiles(photoPath);
+      await expect(this.photoPreview).toBeVisible({ timeout: TIMEOUTS.dialog });
+    });
+  }
+
+  async saveAndConfirm(): Promise<void> {
+    await test.step('Simpan dan konfirmasi pembuatan produk', async () => {
+      await this.submitButton.click();
+      await expect(this.createConfirmDialog).toBeVisible({ timeout: TIMEOUTS.dialog });
+      await this.confirmButton.click();
+      await expect(this.createDialog).toBeHidden({ timeout: TIMEOUTS.list });
+    });
+  }
+
+  async expectCreateSuccess(productName: string): Promise<void> {
+    await test.step(`Produk "${productName}" berhasil dibuat`, async () => {
+      await expect(this.page.getByRole('heading', { name: productName })).toBeVisible({
+        timeout: TIMEOUTS.list,
+      });
     });
   }
 

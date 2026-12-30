@@ -47,6 +47,7 @@ export const ROUTES = {
   customer: '/customer',
   kunjungan: '/transaksi/kunjungan',
   aktivitas: '/transaksi/aktivitas',
+  kpi: '/kpi',
   organization: '/organization',
   roles: '/roles',
   users: '/usermanagement',
